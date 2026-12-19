@@ -90,6 +90,9 @@ def sync(source, dist, since, call=gh, read=None, work=None):
     read is the gh for the source repository: its own token once it is private."""
     read = read or call
     have = {r["tag"]: r for r in releases(dist, call)}
+    # GitHub can mark a new release "latest" whatever --latest says: put the
+    # mark back on the newest complete release after each one is created.
+    keep = latest([{"tag": t, "assets": r["assets"]} for t, r in have.items()])
     copied = []
     for r in sorted(releases(source, read), key=lambda r: (key(r["tag"]) or ("~",))):
         if not wanted(r["tag"], since) or not r["assets"]:
@@ -98,6 +101,8 @@ def sync(source, dist, since, call=gh, read=None, work=None):
         if tag not in have:
             call(["release", "create", tag, "-R", dist, "--title", tag, "--notes", notes(source, r), "--latest=false"])
             have[tag] = {"assets": {}}
+            if keep:
+                call(["release", "edit", keep, "-R", dist, "--latest"])
         for name, asset in sorted(r["assets"].items()):
             if have[tag]["assets"].get(name, {}).get("sha256") == asset["sha256"]:
                 continue
