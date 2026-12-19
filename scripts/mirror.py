@@ -31,6 +31,7 @@ PLUGIN = re.compile(r"[a-z][a-z0-9-]*-v\d+\.\d+\.\d+")
 
 
 SOURCE_LINK = re.compile(r"\[([^\]]*)\]\(https://github\.com/(?:zyx-tw|NYCU-WinLab)/carrel/[^)]*\)")
+SOURCE_URL = re.compile(r"https://github\.com/(?:zyx-tw|NYCU-WinLab)/carrel/(?:pull|issues)/(\d+)")
 
 
 def gh(args, run=subprocess.run, token=None):
@@ -56,7 +57,7 @@ def releases(repo, call=gh):
 
 def public_notes(body):
     """The source release notes, each link into the source replaced by its text."""
-    body = SOURCE_LINK.sub(r"\1", body.strip())
+    body = SOURCE_URL.sub(r"#\1", SOURCE_LINK.sub(r"\1", body.strip()))
     return (body + "\n\n" if body else "") + f"Copied from {SOURCE}."
 
 

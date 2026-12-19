@@ -98,13 +98,15 @@ class MirrorTest(unittest.TestCase):
         self.gh.notes[(SRC, "v0.76.0")] = (
             "## [0.76.0](https://github.com/zyx-tw/carrel/compare/v0.75.0...v0.76.0)\n"
             "* fix ([#12](https://github.com/NYCU-WinLab/carrel/issues/12)) ([abc](https://github.com/zyx-tw/carrel/commit/abc))\n"
-            "* see [carrel-dist](https://github.com/zyx-tw/carrel-dist/releases)")
+            "* see [carrel-dist](https://github.com/zyx-tw/carrel-dist/releases)\n"
+            "* the table is in https://github.com/zyx-tw/carrel/pull/1496.")
         mirror.sync(DIST, call=self.gh)
         notes = self.gh.notes[(DIST, "v0.76.0")]
         self.assertNotIn("github.com/zyx-tw/carrel/", notes)
         self.assertNotIn("NYCU-WinLab/carrel", notes)
         self.assertIn("## 0.76.0", notes)
         self.assertIn("(#12) (abc)", notes)
+        self.assertIn("the table is in #1496.", notes)
         self.assertIn("(https://github.com/zyx-tw/carrel-dist/releases)", notes)
 
     def test_rewrites_old_notes_once(self):
