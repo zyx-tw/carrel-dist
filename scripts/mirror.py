@@ -8,12 +8,17 @@ missing or changed. A downloaded file must match that digest before it is
 uploaded.
 
 Copies Carrel releases (vX.Y.Z) from SINCE on, and every plugin release
-(<plugin>-vX.Y.Z).
+(<plugin>-vX.Y.Z). The source repository is private, so its release workflow
+runs this script: SOURCE_TOKEN reads the source, GH_TOKEN writes here.
+
+Release notes are copied without their links into the source repository,
+which readers here cannot open.
 """
 
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -25,8 +30,12 @@ CORE = re.compile(r"v(\d+)\.(\d+)\.(\d+)")
 PLUGIN = re.compile(r"[a-z][a-z0-9-]*-v\d+\.\d+\.\d+")
 
 
-def gh(args, run=subprocess.run):
-    done = run(["gh", *args], capture_output=True, text=True)
+SOURCE_LINK = re.compile(r"\[([^\]]*)\]\(https://github\.com/(?:zyx-tw|NYCU-WinLab)/carrel/[^)]*\)")
+
+
+def gh(args, run=subprocess.run, token=None):
+    env = None if token is None else {**os.environ, "GH_TOKEN": token}
+    done = run(["gh", *args], capture_output=True, text=True, env=env)
     if done.returncode != 0:
         raise RuntimeError(f"gh {' '.join(args[:3])} failed: {done.stderr.strip()[:500]}")
     return done.stdout
@@ -45,6 +54,12 @@ def releases(repo, call=gh):
     return out
 
 
+def public_notes(body):
+    """The source release notes, each link into the source replaced by its text."""
+    body = SOURCE_LINK.sub(r"\1", body.strip())
+    return (body + "\n\n" if body else "") + f"Copied from {SOURCE}."
+
+
 def wanted(tag):
     m = CORE.fullmatch(tag)
     return tuple(map(int, m.groups())) >= SINCE if m else bool(PLUGIN.fullmatch(tag))
@@ -58,22 +73,28 @@ def sha256(path):
     return h.hexdigest()
 
 
-def sync(dist, call=gh):
-    """Copy what is missing or changed. Returns the (tag, name) pairs copied."""
+def sync(dist, call=gh, read=None, tags=None):
+    """Copy what is missing or changed, only tags when given.
+
+    call writes dist; read reads the source (call when not given).
+    Returns the (tag, name) pairs copied."""
+    read = read or call
     have = releases(dist, call)
     copied = []
-    for tag, r in sorted(releases(SOURCE, call).items()):
-        if not wanted(tag) or not r["assets"]:
+    for tag, r in sorted(releases(SOURCE, read).items()):
+        if not wanted(tag) or not r["assets"] or (tags and tag not in tags):
             continue
+        notes = public_notes(r["body"])
         if tag not in have:
-            notes = (r["body"].strip() + "\n\n" if r["body"].strip() else "") + f"Copied from {SOURCE} {tag}."
             call(["release", "create", tag, "-R", dist, "--title", tag, "--notes", notes])
-            have[tag] = {"assets": {}}
+            have[tag] = {"body": notes, "assets": {}}
+        elif have[tag]["body"].strip() != notes:
+            call(["release", "edit", tag, "-R", dist, "--notes", notes])
         for name, digest in sorted(r["assets"].items()):
             if have[tag]["assets"].get(name) == digest:
                 continue
             with tempfile.TemporaryDirectory() as tmp:
-                call(["release", "download", tag, "-R", SOURCE, "-p", name, "-D", tmp, "--clobber"])
+                read(["release", "download", tag, "-R", SOURCE, "-p", name, "-D", tmp, "--clobber"])
                 path = Path(tmp) / name
                 if sha256(path) != digest:
                     raise RuntimeError(f"{tag}/{name} does not match its source sha256")
@@ -85,8 +106,10 @@ def sync(dist, call=gh):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--dist", required=True, help="this repository, owner/name")
+    p.add_argument("--tag", action="append", help="copy only this release (repeatable); default every release")
     a = p.parse_args(argv)
-    for tag, name in sync(a.dist):
+    source_token = os.environ.get("SOURCE_TOKEN")
+    for tag, name in sync(a.dist, read=lambda args: gh(args, token=source_token), tags=a.tag):
         print(f"copied {tag}/{name}")
 
 
