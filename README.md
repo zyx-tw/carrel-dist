@@ -2,7 +2,7 @@
 
 <h1>carrel-dist</h1>
 
-<p><strong>Carrel's installers, plugin archives and release index, at one public address.</strong></p>
+<p><strong>A public copy of Carrel's release files: installers, images and plugin archives.</strong></p>
 
 [![CI](https://img.shields.io/github/actions/workflow/status/zyx-tw/carrel-dist/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/zyx-tw/carrel-dist/actions)
 [![Release](https://img.shields.io/github/v/release/zyx-tw/carrel-dist?style=flat-square&sort=semver)](https://github.com/zyx-tw/carrel-dist/releases)
@@ -13,65 +13,55 @@
 </div>
 
 ```console
-$ curl -fsSL https://dl.carrel.zyx.tw/index.json | jq -r .latest
-v0.81.2
+$ curl -fsSLO https://github.com/zyx-tw/carrel-dist/releases/download/v0.81.2/carrel-v0.81.2-linux-amd64.tar.gz
+$ curl -fsSL https://github.com/zyx-tw/carrel-dist/releases/download/v0.81.2/SHA256SUMS | sha256sum -c --ignore-missing
+carrel-v0.81.2-linux-amd64.tar.gz: OK
 ```
 
-Carrel sites install, upgrade and add plugins from `https://dl.carrel.zyx.tw`. That address works whether or not the Carrel source repository is public.
+Carrel sites install, upgrade and add plugins from this repository's releases. They keep working whether or not the Carrel source repository is public.
 
 ## Features
 
-- **Fixed addresses**: every file of every release at `dl.carrel.zyx.tw/<tag>/<file>`
-- **Checked copies**: every file matches the sha256 of its source release
-- **One index**: `index.json` lists every release with the sha256 and size of each file
+- **Same files**: every file matches the sha256 of its source release
+- **Fixed addresses**: `https://github.com/zyx-tw/carrel-dist/releases/download/<tag>/<file>`
+- **Plugins too**: every plugin release, such as `hpc-v0.4.1/hpc.tar.gz`
 
 ## Quick start
 
 ```sh
-curl -fsSLO https://dl.carrel.zyx.tw/v0.81.2/carrel-v0.81.2-linux-amd64.tar.gz
-curl -fsSL https://dl.carrel.zyx.tw/v0.81.2/SHA256SUMS | sha256sum -c --ignore-missing
+curl -fsSLO https://github.com/zyx-tw/carrel-dist/releases/download/v0.81.2/carrel-v0.81.2-linux-amd64.tar.gz
+curl -fsSL https://github.com/zyx-tw/carrel-dist/releases/download/v0.81.2/SHA256SUMS | sha256sum -c --ignore-missing
 ```
 
 `sha256sum` prints `OK` for the archive.
 
 ## Usage
 
-| Address | Gives |
-|---|---|
-| `https://dl.carrel.zyx.tw/<tag>/<file>` | one file of one release, such as `hpc-v0.4.1/hpc.tar.gz` |
-| `https://dl.carrel.zyx.tw/latest/<file>` | one file of the newest complete Carrel release |
-| `https://dl.carrel.zyx.tw/index.json` | every release, its files, their sha256 and size |
-
-## Configuration
-
-| Key | Sets | Default |
-|-----|------|---------|
-| `source` in `mirror.json` | the repository releases come from | `zyx-tw/carrel` |
-| `since` in `mirror.json` | the oldest Carrel release copied; plugin releases are all copied | `v0.76.0` |
-| `SOURCE_TOKEN` secret | a read-only token for the source, once it is private | unset |
+1. List releases: `gh release list -R zyx-tw/carrel-dist`, or the GitHub API `repos/zyx-tw/carrel-dist/releases`.
+2. Download a file: `https://github.com/zyx-tw/carrel-dist/releases/download/<tag>/<file>`.
+3. Check it: every release has a `SHA256SUMS` file.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  A[zyx-tw/carrel releases] -->|mirror workflow, every 15 minutes| B[zyx-tw/carrel-dist releases and index.json]
-  B --> C[dl.carrel.zyx.tw redirects] --> D[Carrel sites]
+  A[zyx-tw/carrel releases] -->|mirror, every 15 minutes| B[zyx-tw/carrel-dist releases] --> C[Carrel sites]
 ```
 
-The mirror workflow compares every source release with its copy here by sha256, and copies what is missing or changed. It writes with this repository's own `GITHUB_TOKEN`. `dl.carrel.zyx.tw` is a redirect on the gateway (zyx-tw/network), so the files can move to other storage without a change on any site.
+Every 15 minutes the mirror workflow compares each source release with its copy here by sha256. It copies Carrel releases from v0.76.0 and every plugin release, and writes with this repository's own `GITHUB_TOKEN`.
 
 ## For AI agents
 
 Facts for coding agents and LLM tools. The rules for changing the code are in [AGENTS.md](AGENTS.md).
 
-- **Summary**: a public copy of Carrel's release files, served at dl.carrel.zyx.tw
+- **Summary**: a public copy of Carrel's release files, so sites do not depend on the source repository being public
 - **Type**: service
-- **Interfaces**: HTTP `https://dl.carrel.zyx.tw`
+- **Interfaces**: HTTP `https://github.com/zyx-tw/carrel-dist/releases/download/<tag>/<file>`
 - **Install**: none
 - **Run**: `gh workflow run mirror -R zyx-tw/carrel-dist`
-- **Verify**: `curl -fsSL https://dl.carrel.zyx.tw/index.json | jq .latest`
-- **Config**: `mirror.json`
-- **Secrets**: `SOURCE_TOKEN` (optional, read-only on the source repository), in the repository's Actions secrets
+- **Verify**: `gh release list -R zyx-tw/carrel-dist --limit 3`
+- **Config**: none
+- **Secrets**: none; the workflow uses its own `GITHUB_TOKEN`
 - **Limits**: GitHub keeps each file under 2 GiB; the installer image is 1.81 GB
 
 ## Development

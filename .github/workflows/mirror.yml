@@ -1,6 +1,6 @@
 name: mirror
 
-# Copies new and changed Carrel releases here, then commits index.json.
+# Copies new and changed Carrel releases here.
 on:
   schedule:
     - cron: "7,22,37,52 * * * *"
@@ -19,17 +19,7 @@ jobs:
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
-      - name: Copy releases and write index.json
+      - name: Copy releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Unset while the source repository is public; a read-only token once it is not.
-          SOURCE_TOKEN: ${{ secrets.SOURCE_TOKEN }}
         run: python3 -I scripts/mirror.py --dist "$GITHUB_REPOSITORY"
-      - name: Commit index.json
-        run: |
-          git diff --quiet -- index.json && exit 0
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.json
-          git commit -m "chore: update index.json"
-          git push
