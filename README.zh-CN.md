@@ -45,10 +45,10 @@ curl -fsSL https://github.com/zyx-tw/carrel-dist/releases/download/v0.81.2/SHA25
 
 ```mermaid
 flowchart LR
-  A[zyx-tw/carrel releases] -->|mirror, every 15 minutes| B[zyx-tw/carrel-dist releases] --> C[Carrel sites]
+  A[zyx-tw/carrel releases] -->|mirror, on each release| B[zyx-tw/carrel-dist releases] --> C[Carrel sites]
 ```
 
-mirror workflow 每 15 分钟用 sha256 比对每个来源发版与这里的副本。它复制 v0.76.0 起的 Carrel 发版与全部插件发版，用这个 repo 自己的 `GITHUB_TOKEN` 写入。
+zyx-tw/carrel 每次发版都会启动 mirror workflow，每 15 分钟的排程只当后备。它用 sha256 比对每个来源发版与这里的副本。它复制 v0.76.0 起的 Carrel 发版与全部插件发版，用这个 repo 自己的 `GITHUB_TOKEN` 写入。
 
 ## For AI agents
 
