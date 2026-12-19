@@ -37,6 +37,8 @@ class FakeGitHub:
         if verb == "create":
             self.created.append((repo, tag))
             self.files[(repo, tag, "")] = b""
+        elif verb == "edit":
+            self.latest = tag
         elif verb == "download":
             name, out = rest[rest.index("-p") + 1], Path(rest[rest.index("-D") + 1])
             (out / name).write_bytes(self.files.get(("bad", tag, name), self.files[(repo, tag, name)]))
@@ -69,6 +71,12 @@ class MirrorTest(unittest.TestCase):
         self.gh.files[("src/c", "hpc-v0.4.1", "hpc.tar.gz")] = b"rebuilt"
         self.assertEqual(mirror.sync("src/c", "me/dist", "v0.76.0", call=self.gh), [("hpc-v0.4.1", "hpc.tar.gz")])
         self.assertEqual(self.gh.files[("me/dist", "hpc-v0.4.1", "hpc.tar.gz")], b"rebuilt")
+
+    def test_a_new_release_does_not_take_the_latest_mark(self):
+        mirror.sync("src/c", "me/dist", "v0.76.0", call=self.gh)
+        self.gh.files[("src/c", "v0.78.0", "carrel-v0.78.0-linux-amd64.tar.gz")] = b"next"
+        mirror.sync("src/c", "me/dist", "v0.76.0", call=self.gh)
+        self.assertEqual(self.gh.latest, "v0.76.0")
 
     def test_refuses_a_download_that_does_not_match(self):
         self.gh.files[("bad", "hpc-v0.4.1", "hpc.tar.gz")] = b"tampered"
