@@ -48,7 +48,7 @@ flowchart LR
   A[zyx-tw/carrel releases] -->|mirror, on each release| B[zyx-tw/carrel-dist releases] --> C[Carrel sites]
 ```
 
-Each zyx-tw/carrel release starts the mirror workflow, and a schedule every 15 minutes runs it as a fallback. It compares each source release with its copy here by sha256. It copies Carrel releases from v0.76.0 and every plugin release, and writes with this repository's own `GITHUB_TOKEN`.
+Each zyx-tw/carrel release runs `scripts/mirror.py` from this repository, in its own release workflow, so the source repository can be private. It reads the source with that workflow's token and writes here with a token that can only write this repository (`CARREL_DIST_TOKEN`). It compares each source release with its copy here by sha256, and copies Carrel releases from v0.76.0 and every plugin release. Release notes come without their links into the source, which readers here cannot open.
 
 ## For AI agents
 
@@ -58,10 +58,10 @@ Facts for coding agents and LLM tools. The rules for changing the code are in [A
 - **Type**: service
 - **Interfaces**: HTTP `https://github.com/zyx-tw/carrel-dist/releases/download/<tag>/<file>`
 - **Install**: none
-- **Run**: `gh workflow run mirror -R zyx-tw/carrel-dist`
+- **Run**: `gh workflow run mirror.yml -R zyx-tw/carrel` (source admins)
 - **Verify**: `gh release list -R zyx-tw/carrel-dist --limit 3`
 - **Config**: none
-- **Secrets**: none; the workflow uses its own `GITHUB_TOKEN`
+- **Secrets**: none here; zyx-tw/carrel holds `CARREL_DIST_TOKEN`
 - **Limits**: GitHub keeps each file under 2 GiB; the installer image is 1.81 GB
 
 ## Development

@@ -48,7 +48,7 @@ flowchart LR
   A[zyx-tw/carrel releases] -->|mirror, on each release| B[zyx-tw/carrel-dist releases] --> C[Carrel sites]
 ```
 
-zyx-tw/carrel 每次发版都会启动 mirror workflow，每 15 分钟的排程只当后备。它用 sha256 比对每个来源发版与这里的副本。它复制 v0.76.0 起的 Carrel 发版与全部插件发版，用这个 repo 自己的 `GITHUB_TOKEN` 写入。
+zyx-tw/carrel 每次发版都在自己的发版流程里跑这个 repo 的 `scripts/mirror.py`，所以源码 repo 可以是私有的。它用发版流程的 token 读源码，用只能写这个 repo 的 token(`CARREL_DIST_TOKEN`)写入。它用 sha256 比对每个来源发版与这里的副本，复制 v0.76.0 起的 Carrel 发版与全部插件发版。发版说明会去掉指向源码 repo 的链接，因为这里的读者打不开。
 
 ## For AI agents
 
@@ -58,10 +58,10 @@ Facts for coding agents and LLM tools. The rules for changing the code are in [A
 - **Type**: service
 - **Interfaces**: HTTP `https://github.com/zyx-tw/carrel-dist/releases/download/<tag>/<file>`
 - **Install**: none
-- **Run**: `gh workflow run mirror -R zyx-tw/carrel-dist`
+- **Run**: `gh workflow run mirror.yml -R zyx-tw/carrel` (source admins)
 - **Verify**: `gh release list -R zyx-tw/carrel-dist --limit 3`
 - **Config**: none
-- **Secrets**: none; the workflow uses its own `GITHUB_TOKEN`
+- **Secrets**: none here; zyx-tw/carrel holds `CARREL_DIST_TOKEN`
 - **Limits**: GitHub keeps each file under 2 GiB; the installer image is 1.81 GB
 
 ## Development
