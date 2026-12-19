@@ -1,6 +1,7 @@
 name: mirror
 
-# Copies new and changed Carrel releases here.
+# Copies new and changed Carrel releases here. zyx-tw/carrel starts it after
+# each release; the schedule is the fallback.
 on:
   schedule:
     - cron: "7,22,37,52 * * * *"

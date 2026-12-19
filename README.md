@@ -45,10 +45,10 @@ curl -fsSL https://github.com/zyx-tw/carrel-dist/releases/download/v0.81.2/SHA25
 
 ```mermaid
 flowchart LR
-  A[zyx-tw/carrel releases] -->|mirror, every 15 minutes| B[zyx-tw/carrel-dist releases] --> C[Carrel sites]
+  A[zyx-tw/carrel releases] -->|mirror, on each release| B[zyx-tw/carrel-dist releases] --> C[Carrel sites]
 ```
 
-Every 15 minutes the mirror workflow compares each source release with its copy here by sha256. It copies Carrel releases from v0.76.0 and every plugin release, and writes with this repository's own `GITHUB_TOKEN`.
+Each zyx-tw/carrel release starts the mirror workflow, and a schedule every 15 minutes runs it as a fallback. It compares each source release with its copy here by sha256. It copies Carrel releases from v0.76.0 and every plugin release, and writes with this repository's own `GITHUB_TOKEN`.
 
 ## For AI agents
 
