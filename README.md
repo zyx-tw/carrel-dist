@@ -40,6 +40,7 @@ curl -fsSL https://github.com/zyx-tw/carrel-dist/releases/download/v0.81.2/SHA25
 1. List releases: `gh release list -R zyx-tw/carrel-dist`, or the GitHub API `repos/zyx-tw/carrel-dist/releases`.
 2. Download a file: `https://github.com/zyx-tw/carrel-dist/releases/download/<tag>/<file>`.
 3. Check it: every release has a `SHA256SUMS` file.
+4. Operator tools: `tools/` holds scripts an operator runs on a node, such as `tools/gpu-survey.py`, a read-only GPU survey of a Proxmox node. Download one at a commit: `https://raw.githubusercontent.com/zyx-tw/carrel-dist/<commit>/tools/<file>`.
 
 ## How it works
 

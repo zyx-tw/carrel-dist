@@ -40,6 +40,7 @@ curl -fsSL https://github.com/zyx-tw/carrel-dist/releases/download/v0.81.2/SHA25
 1. 列出版本：`gh release list -R zyx-tw/carrel-dist`，或 GitHub API `repos/zyx-tw/carrel-dist/releases`。
 2. 下载文件：`https://github.com/zyx-tw/carrel-dist/releases/download/<tag>/<file>`。
 3. 验证：每个发版都有 `SHA256SUMS`。
+4. 运维工具：`tools/` 放管理员在节点上运行的脚本，例如 `tools/gpu-survey.py`(只读的 Proxmox 节点 GPU 测量)。用固定 commit 下载：`https://raw.githubusercontent.com/zyx-tw/carrel-dist/<commit>/tools/<file>`。
 
 ## 工作方式
 
