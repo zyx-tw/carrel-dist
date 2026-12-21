@@ -1,6 +1,5 @@
 """tools/: operator scripts compile on the Python 3 standard library."""
 
-import py_compile
 import unittest
 from pathlib import Path
 
@@ -13,7 +12,7 @@ class ToolsTest(unittest.TestCase):
         self.assertTrue(files)
         for f in files:
             with self.subTest(f.name):
-                py_compile.compile(str(f), cfile="/dev/null", doraise=True)
+                compile(f.read_text(), str(f), "exec")
 
 
 if __name__ == "__main__":
